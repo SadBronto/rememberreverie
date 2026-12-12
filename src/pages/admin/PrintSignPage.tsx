@@ -23,7 +23,7 @@ export default function PrintSignPage() {
       if (!supabase || !id) { navigate('/admin/login', { replace: true }); return }
       const { data: { session } } = await supabase.auth.getSession()
       if (!session) { navigate('/admin/login', { replace: true }); return }
-      const res = await fetch(`/api/admin/wedding?id=${id}`, {
+      const res = await fetch(`/api/admin/event?id=${id}`, {
         headers: { Authorization: `Bearer ${session.access_token}` },
       })
       if (res.ok) {
@@ -64,7 +64,7 @@ export default function PrintSignPage() {
       dateStr={dateStr}
       guestUrl={guestUrl}
       qrSettings={wedding.qr_settings}
-      onBack={() => navigate(`/admin/weddings/${id}`)}
+      onBack={() => navigate(`/admin/events/${id}`)}
     />
   )
 }

@@ -156,7 +156,7 @@ export default function AdminGalleryPage() {
       {/* Header */}
       <div className="sticky top-0 z-10 bg-ink/90 backdrop-blur-md border-b border-cream/5 px-5 py-4 flex items-center gap-3">
         <button
-          onClick={() => navigate(`/admin/weddings/${weddingId}`)}
+          onClick={() => navigate(`/admin/events/${weddingId}`)}
           className="text-cream/40 text-sans text-sm touch-manipulation shrink-0"
         >
           ← Back

@@ -33,7 +33,7 @@ export default function AdminLoginPage() {
     })
     setLoading(false)
     if (error) { setError('Wrong email or password.'); return }
-    navigate('/admin/weddings', { replace: true })
+    navigate('/admin', { replace: true })
   }
 
   async function sendMagicLink() {
@@ -42,7 +42,7 @@ export default function AdminLoginPage() {
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim().toLowerCase(),
       options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback?next=/admin/weddings`,
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=/admin`,
       },
     })
     setLoading(false)
@@ -84,7 +84,7 @@ export default function AdminLoginPage() {
             <p className="text-sans text-cream/40 text-sm leading-relaxed mt-2">Welcome back.</p>
           </div>
           <button
-            onClick={() => navigate('/admin/weddings', { replace: true })}
+            onClick={() => navigate('/admin', { replace: true })}
             className="w-full py-3.5 rounded-full bg-cream text-ink text-sans text-sm font-medium tracking-widest uppercase active:scale-[0.97] transition-transform"
           >
             Go to dashboard
@@ -116,7 +116,7 @@ export default function AdminLoginPage() {
             From now on you can sign in with just your email and password.
           </p>
           <button
-            onClick={() => navigate('/admin/weddings', { replace: true })}
+            onClick={() => navigate('/admin', { replace: true })}
             className="mt-8 w-full py-3.5 rounded-full bg-cream text-ink text-sans text-sm font-medium tracking-widest uppercase active:scale-[0.97] transition-transform"
           >
             Go to dashboard
@@ -149,7 +149,7 @@ export default function AdminLoginPage() {
           </button>
           <button
             type="button"
-            onClick={() => navigate('/admin/weddings', { replace: true })}
+            onClick={() => navigate('/admin', { replace: true })}
             className="text-cream/30 text-sans text-xs tracking-widest uppercase hover:text-cream/50 transition-colors"
           >
             Skip for now

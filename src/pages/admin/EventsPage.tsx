@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
 import { useFreshToken } from '@/lib/useFreshToken'
 
-interface WeddingSummary {
+interface EventSummary {
   id: string
   couple_names: string
   wedding_date: string | null
@@ -33,11 +33,13 @@ const STATUS_COLOR: Record<string, string> = {
   expired:        'text-cream/20',
 }
 
-export default function WeddingsPage() {
+export default function EventsPage() {
   const navigate = useNavigate()
-  const [weddings, setWeddings] = useState<WeddingSummary[]>([])
+  const [events, setEvents] = useState<EventSummary[]>([])
   const [loading, setLoading] = useState(true)
   const [authError, setAuthError] = useState(false)
+  const [signedOut, setSignedOut] = useState(false)
+  const [quickBusy, setQuickBusy] = useState(false)
   const tokenRef = useRef<string | null>(null)
   useFreshToken(tokenRef)
 
@@ -46,21 +48,31 @@ export default function WeddingsPage() {
       if (!supabase) { setAuthError(true); return }
 
       const { data: { session } } = await supabase.auth.getSession()
-      if (!session) { navigate('/admin/login', { replace: true }); return }
+      if (!session) { setSignedOut(true); setLoading(false); return }
       tokenRef.current = session.access_token
 
-      const res = await fetch('/api/admin/weddings', {
+      const res = await fetch('/api/admin/events', {
         headers: { Authorization: `Bearer ${session.access_token}` },
       })
 
-      if (res.status === 401) { navigate('/admin/login', { replace: true }); return }
+      if (res.status === 401) { setSignedOut(true); setLoading(false); return }
       if (!res.ok) { setAuthError(true); setLoading(false); return }
 
-      setWeddings(await res.json())
+      setEvents(await res.json())
       setLoading(false)
     }
     load()
   }, [navigate])
+
+  if (signedOut) return (
+    <div className="min-h-dvh bg-ink flex flex-col items-center justify-center gap-5">
+      <p className="text-sans text-cream/50 text-sm">You are not signed in.</p>
+      <button onClick={() => navigate('/admin/login')}
+        className="px-6 py-3 rounded-full bg-cream text-ink text-sans text-sm font-medium tracking-widest uppercase">
+        Sign in
+      </button>
+    </div>
+  )
 
   if (authError) return (
     <div className="min-h-dvh bg-ink flex items-center justify-center">
@@ -74,10 +86,24 @@ export default function WeddingsPage() {
     </div>
   )
 
-  const pending  = weddings.filter(w => w.status === 'pending_setup')
-  const active   = weddings.filter(w => w.status === 'active' || w.status === 'reception_live')
-  const drafts   = weddings.filter(w => w.status === 'draft' || w.status === 'paused')
-  const archived = weddings.filter(w => w.status === 'archived' || w.status === 'expired')
+  async function quickEvent() {
+    if (quickBusy) return
+    setQuickBusy(true)
+    try {
+      const res = await fetch('/api/admin/events', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenRef.current}` },
+        body: JSON.stringify({ coupleNames: `Quick event ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` }),
+      })
+      if (res.ok) { const d = await res.json(); navigate(`/admin/events/${d.id}`); return }
+      if (res.status === 401) { setSignedOut(true) }
+    } finally { setQuickBusy(false) }
+  }
+
+  const pending  = events.filter(w => w.status === 'pending_setup')
+  const active   = events.filter(w => w.status === 'active' || w.status === 'reception_live')
+  const drafts   = events.filter(w => w.status === 'draft' || w.status === 'paused')
+  const archived = events.filter(w => w.status === 'archived' || w.status === 'expired')
 
   return (
     <div className="min-h-dvh bg-ink">
@@ -101,7 +127,13 @@ export default function WeddingsPage() {
             Set password
           </button>
           <button
-            onClick={() => navigate('/admin/weddings/new')}
+            onClick={quickEvent} disabled={quickBusy}
+            className="text-sans text-cream/60 text-[11px] tracking-widest uppercase hover:text-cream/80 transition-colors touch-manipulation disabled:opacity-40"
+          >
+            {quickBusy ? 'Creating...' : 'Quick event'}
+          </button>
+          <button
+            onClick={() => navigate('/admin/events/new')}
             className="px-4 py-2 rounded-full bg-cream text-ink text-sans text-xs font-medium tracking-widest uppercase active:scale-95 transition-transform touch-manipulation"
           >
             + New
@@ -111,11 +143,11 @@ export default function WeddingsPage() {
 
       <div className="px-5 py-4 flex flex-col gap-1">
 
-        {weddings.length === 0 && (
+        {events.length === 0 && (
           <div className="flex flex-col items-center justify-center py-20 text-center">
             <p className="text-serif text-cream/30 text-xl italic">No events yet</p>
             <button
-              onClick={() => navigate('/admin/weddings/new')}
+              onClick={() => navigate('/admin/events/new')}
               className="mt-6 px-6 py-3 rounded-full bg-cream text-ink text-sans text-sm font-medium tracking-widest uppercase"
             >
               Create first event
@@ -132,7 +164,7 @@ export default function WeddingsPage() {
               </p>
               <div className="flex flex-col gap-1">
                 {group.items.map(w => (
-                  <WeddingRow key={w.id} wedding={w} onClick={() => navigate(`/admin/weddings/${w.id}`)} />
+                  <EventRow key={w.id} event={w} onClick={() => navigate(`/admin/events/${w.id}`)} />
                 ))}
               </div>
             </div>
@@ -143,9 +175,9 @@ export default function WeddingsPage() {
   )
 }
 
-function WeddingRow({ wedding, onClick }: { wedding: WeddingSummary; onClick: () => void }) {
-  const dateStr = wedding.wedding_date
-    ? new Date(wedding.wedding_date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', year: '2-digit' })
+function EventRow({ event, onClick }: { event: EventSummary; onClick: () => void }) {
+  const dateStr = event.wedding_date
+    ? new Date(event.wedding_date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', year: '2-digit' })
     : 'Event'
 
   return (
@@ -154,14 +186,14 @@ function WeddingRow({ wedding, onClick }: { wedding: WeddingSummary; onClick: ()
       className="w-full text-left bg-ink-light rounded-xl px-4 py-3.5 flex items-center justify-between gap-3 active:opacity-70 transition-opacity touch-manipulation"
     >
       <div className="flex items-center gap-3 min-w-0">
-        <span className={`text-sans text-[11px] font-medium shrink-0 ${STATUS_COLOR[wedding.status]}`}>
-          ● {STATUS_LABEL[wedding.status]}
+        <span className={`text-sans text-[11px] font-medium shrink-0 ${STATUS_COLOR[event.status]}`}>
+          ● {STATUS_LABEL[event.status]}
         </span>
-        <span className="text-sans text-cream text-sm truncate">{wedding.couple_names}</span>
+        <span className="text-sans text-cream text-sm truncate">{event.couple_names}</span>
       </div>
       <div className="flex items-center gap-3 shrink-0 text-right">
         <span className="text-mono text-cream/30 text-[11px]">{dateStr}</span>
-        <span className="text-mono text-cream/40 text-[11px]">{wedding.photoCount} 📷</span>
+        <span className="text-mono text-cream/40 text-[11px]">{event.photoCount} 📷</span>
         <span className="text-cream/30 text-xs">›</span>
       </div>
     </button>

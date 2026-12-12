@@ -6,6 +6,7 @@ import StyledQR from '@/components/StyledQR'
 import SlidesManager from '@/components/SlidesManager'
 import WatermarkManager from '@/components/WatermarkManager'
 import ScreenPrivacy from '@/components/ScreenPrivacy'
+import AlbumLink from '@/components/AlbumLink'
 import { useFreshToken } from '@/lib/useFreshToken'
 
 // Leaflet-backed venue picker - lazy so the map library only loads for admins
@@ -128,7 +129,7 @@ export default function WeddingDetailPage() {
       if (!session) { navigate('/admin/login', { replace: true }); return }
       tokenRef.current = session.access_token
 
-      const res = await fetch(`/api/admin/wedding?id=${id}`, {
+      const res = await fetch(`/api/admin/event?id=${id}`, {
         headers: { Authorization: `Bearer ${session.access_token}` },
       })
       if (res.status === 401) { navigate('/admin/login', { replace: true }); return }
@@ -163,7 +164,7 @@ export default function WeddingDetailPage() {
     const payload: Record<string, unknown> = { ...form }
     delete payload.qr_settings
     delete payload.slideshow_slides
-    const res = await fetch(`/api/admin/wedding?id=${id}`, {
+    const res = await fetch(`/api/admin/event?id=${id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenRef.current}` },
       body: JSON.stringify(payload),
@@ -177,7 +178,7 @@ export default function WeddingDetailPage() {
   async function toggleActive() {
     if (!tokenRef.current || !wedding) return
     const newStatus = wedding.status === 'active' ? 'paused' : 'active'
-    const res = await fetch(`/api/admin/wedding?id=${id}`, {
+    const res = await fetch(`/api/admin/event?id=${id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenRef.current}` },
       body: JSON.stringify({ status: newStatus }),
@@ -251,16 +252,16 @@ export default function WeddingDetailPage() {
   async function archiveWedding() {
     if (!tokenRef.current) return
     if (!confirm(`Archive ${wedding?.couple_names}? This won't delete photos.`)) return
-    const res = await fetch(`/api/admin/wedding?id=${id}`, {
+    const res = await fetch(`/api/admin/event?id=${id}`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${tokenRef.current}` },
     })
-    if (res.ok) navigate('/admin/weddings')
+    if (res.ok) navigate('/admin')
   }
 
   async function saveQR(settings: QRSettings) {
     if (!tokenRef.current) return
-    await fetch(`/api/admin/wedding?id=${id}`, {
+    await fetch(`/api/admin/event?id=${id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenRef.current}` },
       body: JSON.stringify({ qr_settings: settings }),
@@ -271,12 +272,12 @@ export default function WeddingDetailPage() {
   async function deleteWedding() {
     if (!tokenRef.current || deleting) return
     setDeleting(true)
-    const res = await fetch(`/api/admin/wedding?id=${id}&hard=true`, {
+    const res = await fetch(`/api/admin/event?id=${id}&hard=true`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${tokenRef.current}` },
     })
     if (res.ok) {
-      navigate('/admin/weddings')
+      navigate('/admin')
     } else {
       setDeleting(false)
       alert('Delete failed. Please try again.')
@@ -292,7 +293,7 @@ export default function WeddingDetailPage() {
   if (!wedding) return (
     <div className="min-h-dvh bg-ink flex flex-col items-center justify-center gap-3">
       <p className="text-sans text-cream/40 text-sm">Wedding not found.</p>
-      <button onClick={() => navigate('/admin/weddings')} className="text-cream/30 text-sans text-xs tracking-widest uppercase">← Back</button>
+      <button onClick={() => navigate('/admin')} className="text-cream/30 text-sans text-xs tracking-widest uppercase">← Back</button>
     </div>
   )
 
@@ -304,7 +305,7 @@ export default function WeddingDetailPage() {
 
       {/* Header */}
       <div className="sticky top-0 z-10 bg-ink/90 backdrop-blur-md border-b border-cream/5 px-5 py-4 flex items-center gap-3">
-        <button onClick={() => navigate('/admin/weddings')} className="text-cream/40 text-sans text-sm touch-manipulation shrink-0">
+        <button onClick={() => navigate('/admin')} className="text-cream/40 text-sans text-sm touch-manipulation shrink-0">
           ← Back
         </button>
         <div className="min-w-0 flex-1">
@@ -478,13 +479,13 @@ export default function WeddingDetailPage() {
                 Download QR as PNG
               </button>
               <button
-                onClick={() => navigate(`/admin/weddings/${id}/print`)}
+                onClick={() => navigate(`/admin/events/${id}/print`)}
                 className="self-start px-4 py-2.5 rounded-full border border-cream/15 text-cream/50 text-sans text-xs tracking-widest uppercase touch-manipulation active:bg-cream/5"
               >
                 Print table sign →
               </button>
               <button
-                onClick={() => navigate(`/admin/weddings/${id}/staff-sheet`)}
+                onClick={() => navigate(`/admin/events/${id}/staff-sheet`)}
                 className="self-start px-4 py-2.5 rounded-full border border-cream/15 text-cream/50 text-sans text-xs tracking-widest uppercase touch-manipulation active:bg-cream/5"
               >
                 Print staff sheet →
@@ -584,13 +585,19 @@ export default function WeddingDetailPage() {
           </div>
         )}
 
+        {/* Shareable album link */}
+        <div className="flex flex-col gap-3">
+          <SectionLabel>Share album</SectionLabel>
+          <AlbumLink eventId={id!} getToken={() => tokenRef.current} />
+        </div>
+
         {/* Recent photos */}
         {recentPhotos.length > 0 && (
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <SectionLabel>Recent Photos</SectionLabel>
               <button
-                onClick={() => navigate(`/admin/weddings/${id}/gallery`)}
+                onClick={() => navigate(`/admin/events/${id}/gallery`)}
                 className="text-mono text-cream/30 text-[9px] tracking-[0.25em] uppercase hover:text-cream/55 transition-colors touch-manipulation"
               >
                 View all →

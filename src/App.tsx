@@ -1,5 +1,5 @@
 import { useEffect, lazy, Suspense } from 'react'
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { flushPendingUploads } from '@/lib/recovery'
 
 // ── Guest-critical path: eager, so a guest who scans the QR loads instantly ──
@@ -24,9 +24,10 @@ const CoupleSettingsPage = lazy(() => import('@/pages/couple/CoupleSettingsPage'
 const CouplePrintPage    = lazy(() => import('@/pages/couple/CouplePrintPage'))
 const NoWeddingPage      = lazy(() => import('@/pages/couple/NoWeddingPage'))
 const AdminLoginPage     = lazy(() => import('@/pages/admin/AdminLoginPage'))
-const WeddingsPage       = lazy(() => import('@/pages/admin/WeddingsPage'))
-const NewWeddingPage     = lazy(() => import('@/pages/admin/NewWeddingPage'))
-const WeddingDetailPage  = lazy(() => import('@/pages/admin/WeddingDetailPage'))
+const EventsPage         = lazy(() => import('@/pages/admin/EventsPage'))
+const NewEventPage       = lazy(() => import('@/pages/admin/NewEventPage'))
+const AlbumPage          = lazy(() => import('@/pages/AlbumPage'))
+const EventDetailPage    = lazy(() => import('@/pages/admin/EventDetailPage'))
 const AdminGalleryPage   = lazy(() => import('@/pages/admin/AdminGalleryPage'))
 const HealthPage         = lazy(() => import('@/pages/admin/HealthPage'))
 const PrintSignPage      = lazy(() => import('@/pages/admin/PrintSignPage'))
@@ -46,6 +47,12 @@ function Loading() {
       <div className="w-7 h-7 rounded-full border-2 border-cream/20 border-t-cream/60 animate-spin" />
     </div>
   )
+}
+
+// Old bookmarks: /admin/weddings/... now lives at /admin/events/...
+function OldAdminRedirect() {
+  const { pathname } = useLocation()
+  return <Navigate to={pathname.replace('/admin/weddings', '/admin/events')} replace />
 }
 
 export default function App() {
@@ -96,14 +103,17 @@ export default function App() {
         <Route path="/host/:weddingId/print" element={<CouplePrintPage />} />
         <Route path="/auth/callback" element={<AuthCallbackPage />} />
         <Route path="/admin/login" element={<AdminLoginPage />} />
-        <Route path="/admin/weddings" element={<WeddingsPage />} />
+        <Route path="/admin" element={<EventsPage />} />
+        <Route path="/admin/weddings" element={<Navigate to="/admin" replace />} />
         <Route path="/admin/health" element={<HealthPage />} />
-        <Route path="/admin/weddings/new" element={<NewWeddingPage />} />
-        <Route path="/admin/weddings/:id" element={<WeddingDetailPage />} />
-        <Route path="/admin/weddings/:id/gallery" element={<AdminGalleryPage />} />
-        <Route path="/admin/weddings/:id/print" element={<PrintSignPage />} />
-        <Route path="/admin/weddings/:id/staff-sheet" element={<StaffSheetPage />} />
+        <Route path="/admin/events/new" element={<NewEventPage />} />
+        <Route path="/admin/events/:id" element={<EventDetailPage />} />
+        <Route path="/admin/events/:id/gallery" element={<AdminGalleryPage />} />
+        <Route path="/admin/events/:id/print" element={<PrintSignPage />} />
+        <Route path="/admin/events/:id/staff-sheet" element={<StaffSheetPage />} />
         <Route path="/admin/signature-lab" element={<SignatureLabPage />} />
+        <Route path="/admin/weddings/*" element={<OldAdminRedirect />} />
+        <Route path="/album/:token" element={<AlbumPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/terms" element={<TermsPage />} />
         <Route path="/pricing" element={<PricingPage />} />

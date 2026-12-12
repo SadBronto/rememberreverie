@@ -38,7 +38,7 @@ export default function StaffSheetPage() {
       if (!supabase || !id) { navigate('/admin/login', { replace: true }); return }
       const { data: { session } } = await supabase.auth.getSession()
       if (!session) { navigate('/admin/login', { replace: true }); return }
-      const res = await fetch(`/api/admin/wedding?id=${id}`, {
+      const res = await fetch(`/api/admin/event?id=${id}`, {
         headers: { Authorization: `Bearer ${session.access_token}` },
       })
       if (res.ok) setWedding((await res.json()).wedding)
@@ -92,7 +92,7 @@ export default function StaffSheetPage() {
       `}</style>
 
       <div className="ss-toolbar sticky top-0 z-10 flex items-center justify-between px-5 py-3 bg-ink/95 backdrop-blur-md border-b border-cream/10">
-        <button onClick={() => navigate(`/admin/weddings/${id}`)} className="text-cream/50 text-sans text-sm">← Back</button>
+        <button onClick={() => navigate(`/admin/events/${id}`)} className="text-cream/50 text-sans text-sm">← Back</button>
         <p className="text-mono text-cream/30 text-[10px] tracking-[0.3em] uppercase">Staff sheet</p>
         <button
           onClick={() => window.print()}

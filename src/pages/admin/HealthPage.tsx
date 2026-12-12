@@ -113,7 +113,7 @@ export default function HealthPage() {
         </div>
         <div className="flex items-center gap-4">
           <button onClick={() => void load()} className="text-sans text-cream/40 text-[11px] tracking-widest uppercase hover:text-cream/70 transition-colors touch-manipulation">Refresh</button>
-          <button onClick={() => navigate('/admin/weddings')} className="text-sans text-cream/30 text-[11px] tracking-widest uppercase hover:text-cream/50 transition-colors touch-manipulation">Events</button>
+          <button onClick={() => navigate('/admin')} className="text-sans text-cream/30 text-[11px] tracking-widest uppercase hover:text-cream/50 transition-colors touch-manipulation">Events</button>
         </div>
       </div>
 
@@ -137,7 +137,7 @@ export default function HealthPage() {
                 return (
                   <button
                     key={d.id}
-                    onClick={() => navigate(`/admin/weddings/${d.id}`)}
+                    onClick={() => navigate(`/admin/events/${d.id}`)}
                     className="text-left rounded-2xl border border-cream/10 bg-cream/[0.02] px-4 py-3.5 active:scale-[0.99] transition-transform touch-manipulation"
                   >
                     <div className="flex items-center justify-between gap-3">

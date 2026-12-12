@@ -25,7 +25,7 @@ export default function NewWeddingPage() {
 
     if (!tokenRef.current) { navigate('/admin/login', { replace: true }); return }
 
-    const res = await fetch('/api/admin/weddings', {
+    const res = await fetch('/api/admin/events', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokenRef.current}` },
       body: JSON.stringify({
@@ -41,14 +41,14 @@ export default function NewWeddingPage() {
     if (!res.ok) { setError('Failed to create event. Try again.'); return }
 
     const data = await res.json()
-    navigate(`/admin/weddings/${data.id}`)
+    navigate(`/admin/events/${data.id}`)
   }
 
   return (
     <div className="min-h-dvh bg-ink">
       {/* Header */}
       <div className="sticky top-0 z-10 bg-ink/90 backdrop-blur-md border-b border-cream/5 px-5 py-4 flex items-center gap-3">
-        <button onClick={() => navigate('/admin/weddings')} className="text-cream/40 text-sans text-sm touch-manipulation">
+        <button onClick={() => navigate('/admin')} className="text-cream/40 text-sans text-sm touch-manipulation">
           ← Back
         </button>
         <h1 className="text-serif text-cream text-lg font-normal">New Event</h1>

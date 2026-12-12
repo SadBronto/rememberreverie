@@ -39,6 +39,26 @@
   status = 200
 
 [[redirects]]
+  from = "/api/admin/events"
+  to   = "/.netlify/functions/admin-weddings"
+  status = 200
+
+[[redirects]]
+  from = "/api/admin/event"
+  to   = "/.netlify/functions/admin-wedding"
+  status = 200
+
+[[redirects]]
+  from = "/api/admin/album"
+  to   = "/.netlify/functions/admin-album"
+  status = 200
+
+[[redirects]]
+  from = "/api/album"
+  to   = "/.netlify/functions/album"
+  status = 200
+
+[[redirects]]
   from = "/api/admin/weddings"
   to   = "/.netlify/functions/admin-weddings"
   status = 200

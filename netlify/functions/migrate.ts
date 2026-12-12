@@ -290,6 +290,14 @@ const MIGRATIONS: Array<{ id: string; sql: string[] }> = [
            AND wedding_id IN (SELECT id FROM weddings WHERE status = 'active')`,
     ],
   },
+  {
+    id: 'v27_album_share',
+    sql: [
+      // Private "here is your album" link an admin can send after an event.
+      `ALTER TABLE weddings ADD COLUMN IF NOT EXISTS share_token TEXT NULL`,
+      `CREATE UNIQUE INDEX IF NOT EXISTS weddings_share_token_idx ON weddings(share_token) WHERE share_token IS NOT NULL`,
+    ],
+  },
   // Future migrations go here:
   // { id: 'v26_...', sql: [`ALTER TABLE ...`] },
 ]
